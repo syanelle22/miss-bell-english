@@ -1,7 +1,7 @@
-import {publicItem} from './release-model.js?v=6';
-import {schoolDate,visibleAnnouncement,sortedAnnouncements} from './final-model.js?v=6';
-import {isPublished} from './workflow-model.js?v=6';
-import {safeAttachment} from './school-model.js?v=6';
+import {publicItem} from './release-model.js?v=6.2';
+import {schoolDate,visibleAnnouncement,sortedAnnouncements} from './final-model.js?v=6.2';
+import {isPublished} from './workflow-model.js?v=6.2';
+import {safeAttachment} from './school-model.js?v=6.2';
 // Only explicit public fields may leave the teacher collection.
 export const CLASS_IDS = ['1A','1B','2A','2B','2C','3A','3B','4A','4B','5A','5B','6A','6B'];
 export function splitPrivate(state) {

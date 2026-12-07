@@ -1,4 +1,4 @@
-import {gradeDetails} from './final-model.js?v=6';
+import {gradeDetails} from './final-model.js?v=6.2';
 // Uses the styled workbook and native chart authored in excel-template.json.
 // The package writer only places populated XML parts into the XLSX ZIP container.
 const xml=v=>String(v??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
@@ -44,7 +44,7 @@ export function buildWorkbookParts(template,p){
  for(const rows of [rr,dr])rows.push(row(4,[cell('D4','KKM'),cell('E4',p.target,2,'IF(ISNUMBER(Summary!$C$4),Summary!$C$4,"")')]));
 
  rr.push(row(5,['No.','Student','LM 1 average','LM 2 average','LM 3 average','LM 4 average','Midterm','Semester test'].map((v,i)=>cell(column(i+2)+'5',v,styleAt(recap,'B5'))).concat(labels.map((v,i)=>cell(column(i+11)+'5',v,styleAt(recap,'K5')))),38));
- dr.push(row(5,['No.','Student',...p.tests.map(t=>`LM ${t.lm} K${t.competency}\n${t.name}`)].map((v,i)=>cell(column(i+2)+'5',v,styleAt(daily,'B5'))),60));
+ dr.push(row(5,['No.','Student',...p.tests.map(t=>`LM ${t.lm}${t.competency?` K${t.competency}`:''}\n${t.name}`)].map((v,i)=>cell(column(i+2)+'5',v,styleAt(daily,'B5'))),60));
  p.students.forEach((st,i)=>{
   const r=i+6,cells=[cell('B'+r,i+1),cell('C'+r,st.name,styleAt(recap,'C6'))];
   for(let lm=1;lm<=4;lm++){
@@ -78,9 +78,9 @@ export function buildWorkbookParts(template,p){
  hr.push(row(4,[cell('B4','All recorded remedial attempts for this class and semester. The latest date, then entry time, determines the active attempt.')]));
  hr.push(row(5,['Student','Assessment','Date','Score','Private note'].map((v,i)=>cell(column(i+2)+'5',v,styleAt(attempts,'B5'))),38));
  const serial=date=>Math.round((Date.parse(date+'T00:00:00Z')-Date.UTC(1899,11,30))/86400000);
- history.forEach((r,i)=>{const test=p.tests.find(t=>t.id===r.testId),label=r.kind==='daily'?`LM ${test?.lm||''} K${test?.competency||''}: ${test?.name||'Daily test'}`:r.kind==='mid'?'Midterm':'End-of-semester',n=i+6;hr.push(row(n,[cell('B'+n,p.students.find(s=>s.id===r.studentId)?.name,styleAt(attempts,'B6')),cell('C'+n,label,styleAt(attempts,'C6')),cell('D'+n,serial(r.date),styleAt(attempts,'D6')),cell('E'+n,r.score,styleAt(attempts,'E6')),cell('F'+n,r.note||'',styleAt(attempts,'F6'))],Math.max(30,Math.ceil((r.note||'').length/60)*16+8)));});
+ history.forEach((r,i)=>{const test=p.tests.find(t=>t.id===r.testId),label=r.kind==='daily'?`LM ${test?.lm||''} ${test?.competency?'K'+test.competency:''}: ${test?.name||'Daily test'}`:r.kind==='mid'?'Midterm':'End-of-semester',n=i+6;hr.push(row(n,[cell('B'+n,p.students.find(s=>s.id===r.studentId)?.name,styleAt(attempts,'B6')),cell('C'+n,label,styleAt(attempts,'C6')),cell('D'+n,serial(r.date),styleAt(attempts,'D6')),cell('E'+n,r.score,styleAt(attempts,'E6')),cell('F'+n,r.note||'',styleAt(attempts,'F6'))],Math.max(30,Math.ceil((r.note||'').length/60)*16+8)));});
  p.students.forEach((st,i)=>{
-  const assessments=[...p.tests.map(t=>({kind:'daily',testId:t.id,label:`LM ${t.lm} K${t.competency}: ${t.name}`})),{kind:'mid',label:'Midterm'},{kind:'end',label:'End-of-semester'}];
+  const assessments=[...p.tests.map(t=>({kind:'daily',testId:t.id,label:`LM ${t.lm}${t.competency?` K${t.competency}`:''}: ${t.name}`})),{kind:'mid',label:'Midterm'},{kind:'end',label:'End-of-semester'}];
   assessments.forEach((a,j)=>{
    const r=sourceRow(i,j),g=details(st.id,a.kind,a.testId),original=a.kind==='daily'?`'Daily scores'!${column(j+4)}${i+6}`:null;
    const latestIndex=g.attempt?history.findIndex(h=>h.id===g.attempt.id):-1,remedialRef=latestIndex>=0?`'Remedial history'!E${latestIndex+6}`:null;
@@ -112,7 +112,7 @@ export function zipWorkbook(entries){
  const all=[...local,...central,end],result=new Uint8Array(offset+length+22);let pos=0;for(const part of all){result.set(part,pos);pos+=part.length;}return result;
 }
 export async function exportWorkbook(payload){
- const response=await fetch(new URL('./excel-template.json?v=6',import.meta.url));if(!response.ok)throw new Error('Could not load the Excel template. Refresh after deployment completes.');
+ const response=await fetch(new URL('./excel-template.json?v=6.2',import.meta.url));if(!response.ok)throw new Error('Could not load the Excel template. Refresh after deployment completes.');
  const parts=buildWorkbookParts(await response.json(),payload),bytes=zipWorkbook(parts),url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  const a=document.createElement('a');a.href=url;a.download=`Miss-Bell-English-${payload.year.replace(/[^0-9A-Za-z-]/g,'-')}-${payload.classId}-Semester-${payload.semester}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

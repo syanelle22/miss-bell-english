@@ -1,3 +1,13 @@
+## Pembaruan v6.2
+
+Untuk memperbarui GitHub Pages, ekstrak ZIP dan unggah semua file ke folder yang memuat index.html. Commit dan tunggu deployment selesai. Tutup tab guru versi lama sebelum mengedit kembali. Firebase Rules sama dengan v6.1.
+
+- Students → Paste student names menerima satu nama per baris untuk kelas aktif.
+- Daily scores / Main tests → Paste scores from Excel menerima nama dan nilai atau satu kolom nilai sesuai urutan daftar siswa. Periksa preview sebelum Apply.
+- Daily scores → Edit LM & competencies → Remove competency 1, Remove competency 2, atau Remove both competencies. Klik Save. Tes dan nilainya tetap berada di LM asal.
+- Main tests → isi ASTS LM1, ASTS LM2, dan ASAS. Midterm overall dari versi lama tetap tersimpan terpisah untuk rekap analitis. Dua kolom ASTS tidak diisi otomatis dari nilai lama.
+- Recap → Download print-ready Excel untuk mencetak daftar nilai semester dalam A4 landscape. Format ini mengikuti contoh sekolah dengan satu nilai ASAS. Ekspor lengkap dengan grafik tetap tersedia di Export.
+
 # Miss Bell’s English Club — Final v6.1
 
 Desain kucing putih, cream, baby blue, dan merah. Home hanya berisi menu; kelas dan semester dipilih lewat dropdown. Versi ini memakai proyek Firebase lama Miss Bell. Tidak ada data contoh atau database baru yang diisikan otomatis.

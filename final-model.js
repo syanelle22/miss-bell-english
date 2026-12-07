@@ -27,9 +27,9 @@ export function changeScore(state,key,value,kind,newId){
  if(value!==null&&!finiteScore(value))throw new Error('Scores must be between 0 and 100.');
  const p=key.split('|'),student=state.students.find(s=>s.id===p[0]),test=kind==='daily'?state.tests.find(t=>t.id===p[1]):null;
  if(!student||kind==='daily'&&!test)throw new Error('Student or test not found.');
- const semester=kind==='daily'?test.semester:Number(p[1]);if(![1,2].includes(semester)||kind!=='daily'&&!['mid','end'].includes(p[2]))throw new Error('Invalid assessment.');
+ const semester=kind==='daily'?test.semester:Number(p[1]);if(![1,2].includes(semester)||kind!=='daily'&&!['mid','mid1','mid2','end'].includes(p[2]))throw new Error('Invalid assessment.');
  const field=kind==='daily'?'scores':'main',before=state[field][key]??null;
- appendAudit(state,{classId:kind==='daily'?test.classId:student.classId,semester,studentId:student.id,assessment:kind==='daily'?`LM ${test.lm} K${test.competency}: ${test.name}`:p[2]==='mid'?'Midterm':'End-of-semester',action:'Score',before,after:value},newId);
+ appendAudit(state,{classId:kind==='daily'?test.classId:student.classId,semester,studentId:student.id,assessment:kind==='daily'?`LM ${test.lm}${test.competency?` K${test.competency}`:''}: ${test.name}`:({mid:'Midterm',mid1:'ASTS LM1',mid2:'ASTS LM2',end:'End-of-semester'})[p[2]],action:'Score',before,after:value},newId);
  if(value===null)delete state[field][key];else state[field][key]=value;
  state.assessmentStatuses??={};if(value!==null)delete state.assessmentStatuses[key];
 }

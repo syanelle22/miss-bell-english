@@ -1,5 +1,5 @@
-import {isPublished} from './workflow-model.js?v=6';
-import {visibleAnnouncement,sortedAnnouncements} from './final-model.js?v=6';
+import {isPublished} from './workflow-model.js?v=6.2';
+import {visibleAnnouncement,sortedAnnouncements} from './final-model.js?v=6.2';
 // Derive assessment announcements from their source, so edits/removals never leave duplicate posts.
 export function announcementFeed(notes,assessments,{classId,semester,today,query=''}){
  const matches=x=>x.classId===classId&&x.semester===semester;

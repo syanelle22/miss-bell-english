@@ -1,9 +1,9 @@
-import {scheduledContent,mergeReleasedPage} from './release-model.js?v=6';
+import {scheduledContent,mergeReleasedPage} from './release-model.js?v=6.2';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import {getFirestore,doc,runTransaction,onSnapshot,serverTimestamp,Timestamp,getDocFromServer} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
-import {CLASS_IDS,splitPrivate,publicPage} from './cloud-model.js?v=6';
-import {defaultYear,yearLabel,validYear} from './school-model.js?v=6';
+import {CLASS_IDS,splitPrivate,publicPage} from './cloud-model.js?v=6.2';
+import {defaultYear,yearLabel,validYear} from './school-model.js?v=6.2';
 const firebaseConfig = {
   apiKey: 'AIzaSyAJ1d0lFEMH15iAVHfp2NI91hCVISXoNNQ',
   authDomain: 'miss-bell-s-english-classes.firebaseapp.com',

@@ -1,4 +1,4 @@
-import {validateExtras,gradeDetails} from './final-model.js?v=6';
+import {validateExtras,gradeDetails} from './final-model.js?v=6.2';
 // Private teacher workflows. None of these records are projected to classPages.
 export const CLASS_IDS=['1A','1B','2A','2B','2C','3A','3B','4A','4B','5A','5B','6A','6B'];
 export const isPublished=item=>item.status!=='draft'&&(item.status!=='scheduled'||(Number.isFinite(Date.parse(item.publishAt))&&Date.parse(item.publishAt)<=Date.now())); // Existing posts remain published.
@@ -58,7 +58,7 @@ export function supportRows(state,classId,semester,today){
  const assignments=state.assignments.filter(a=>a.classId===classId&&a.semester===semester&&isPublished(a));
  return state.students.filter(s=>s.classId===classId).map(student=>{
   const low=[];
-  for(const t of tests){const value=state.scores[student.id+'|'+t.id];if(gradeDetails(state,student.id,semester,'daily',t.id).status==='needs_remedial')low.push({label:`LM ${t.lm} · K${t.competency} · ${t.name}`,score:value,remedial:latestRemedial(state,student.id,semester,'daily',t.id)});}
+  for(const t of tests){const value=state.scores[student.id+'|'+t.id];if(gradeDetails(state,student.id,semester,'daily',t.id).status==='needs_remedial')low.push({label:`LM ${t.lm}${t.competency?` · K${t.competency}`:''} · ${t.name}`,score:value,remedial:latestRemedial(state,student.id,semester,'daily',t.id)});}
   for(const kind of ['mid','end']){const value=state.main[student.id+'|'+semester+'|'+kind];if(gradeDetails(state,student.id,semester,kind).status==='needs_remedial')low.push({label:kind==='mid'?'Midterm':'End-of-semester',score:value,remedial:latestRemedial(state,student.id,semester,kind)});}
   const missing=assignments.filter(a=>a.due<today&&['not_submitted','missing'].includes(state.assignmentStatuses[student.id+'|'+a.id]||'not_submitted'));
   return {student,low,missing};
@@ -99,7 +99,7 @@ export function validateBackup(payload,emptyData){
   if(!sem(x.semester)||!doc(x.document)||x.status!==undefined&&!['draft','published','scheduled'].includes(x.status)||x.status==='scheduled'&&(!text(x.publishAt,40,true)||!Number.isFinite(Date.parse(x.publishAt))))return false;
   if(kind==='announcements')return text(x.text,1000,true)&&text(x.date,40,true)&&Number.isFinite(Date.parse(x.date));
   if(kind==='assignments')return text(x.title,100,true)&&text(x.instructions,1000,true)&&date(x.due)&&[1,2,3,4].includes(x.lm);
-  if(kind==='tests')return text(x.name,80,true)&&[1,2,3,4].includes(x.lm)&&[1,2].includes(x.competency)&&(x.date===''||date(x.date))&&text(x.topic||'',200)&&text(x.notes||'',500);
+  if(kind==='tests')return text(x.name,80,true)&&[1,2,3,4].includes(x.lm)&&[0,1,2].includes(x.competency)&&(x.date===''||date(x.date))&&text(x.topic||'',200)&&text(x.notes||'',500);
   return text(x.title,80,true)&&date(x.date)&&['daily','mid','end'].includes(x.type)&&[0,1,2,3,4].includes(x.lm)&&text(x.topic||'',200)&&text(x.notes||'',500);
  }
  for(const field of ['students','tests','events','announcements','assignments']){
@@ -120,12 +120,12 @@ export function validateBackup(payload,emptyData){
   if(!obj(map))return false;
   return Object.entries(map).every(([key,v])=>{const p=key.split('|');if(!id(p[0])||checkRefs&&!studentIds.has(p[0]))return false;
    if(field==='scores')return p.length===2&&id(p[1])&&grade(v)&&(!checkRefs||testIds.has(p[1]));
-   if(field==='main')return p.length===3&&['1','2'].includes(p[1])&&['mid','end'].includes(p[2])&&grade(v);
+   if(field==='main')return p.length===3&&['1','2'].includes(p[1])&&['mid','mid1','mid2','end'].includes(p[2])&&grade(v);
    return p.length===2&&id(p[1])&&['not_submitted','submitted','late','missing'].includes(v)&&(!checkRefs||assignmentIds.has(p[1]));
   });
  }
  for(const field of ['scores','main','assignmentStatuses']){if(!validMap(field,src[field]))fail('invalid '+field+' entries.');out[field]=clone(src[field]);}
- for(const [key,items] of Object.entries(src.curriculum)){const p=key.split('|');if(p.length!==2||!CLASS_IDS.includes(p[0])||!['1','2'].includes(p[1])||!Array.isArray(items)||items.length!==4||!items.every(x=>obj(x)&&text(x.name,60,true)&&Array.isArray(x.competencies)&&x.competencies.length===2&&x.competencies.every(c=>text(c,80,true))))fail('invalid LM labels.');}
+ for(const [key,items] of Object.entries(src.curriculum)){const p=key.split('|');if(p.length!==2||!CLASS_IDS.includes(p[0])||!['1','2'].includes(p[1])||!Array.isArray(items)||items.length!==4||!items.every(x=>obj(x)&&text(x.name,60,true)&&Array.isArray(x.competencies)&&x.competencies.length===2&&x.competencies.every(c=>text(c,80))))fail('invalid LM labels.');}
  out.curriculum=clone(src.curriculum);
  if(src.targets!==undefined){if(!obj(src.targets)||!Object.entries(src.targets).every(([key,v])=>CLASS_IDS.some(c=>key===c+'|1'||key===c+'|2')&&grade(v)))fail('invalid targets.');out.targets=clone(src.targets);}
  if(src.archivedClasses!==undefined){if(!Array.isArray(src.archivedClasses)||!src.archivedClasses.every(c=>CLASS_IDS.includes(c)))fail('invalid class archives.');out.archivedClasses=[...new Set(src.archivedClasses)];}

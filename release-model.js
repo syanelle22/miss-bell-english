@@ -1,11 +1,11 @@
 // Whitelisted classroom content. No student records or scores enter this projection.
-import {safeAttachment} from './school-model.js?v=6';
+import {safeAttachment} from './school-model.js?v=6.2';
 export const isReleased=(item,now=Date.now())=>item.status!=='draft'&&(item.status!=='scheduled'||(Number.isFinite(Date.parse(item.publishAt))&&Date.parse(item.publishAt)<=now));
 export function publicItem(kind,x){
  const base={id:x.id,updatedAt:x.updatedAt||x.date||'',document:safeAttachment(x.document)};
  if(kind==='announcements')return {...base,text:x.text,date:x.date,pinned:!!x.pinned,expires:x.expires||''};
  if(kind==='assignments')return {...base,title:x.title,due:x.due,lm:x.lm,instructions:x.instructions};
- if(kind==='tests')return {...base,title:x.title||x.name,date:x.date,type:x.type||'daily',lm:x.lm,topic:x.topic||`LM ${x.lm} · Competency ${x.competency}`,notes:x.notes||''};
+ if(kind==='tests')return {...base,title:x.title||x.name,date:x.date,type:x.type||'daily',lm:x.lm,topic:x.topic||`LM ${x.lm}${x.competency?` · Competency ${x.competency}`:''}`,notes:x.notes||''};
  if(kind==='learningPlans')return {...base,weekStart:x.weekStart,topic:x.topic,practice:x.practice};
  if(kind==='vocabulary')return {...base,weekStart:x.weekStart,words:x.words.map(([word,meaning,example])=>[word,meaning,example])};
  throw new Error('Unknown public content type.');
